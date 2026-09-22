@@ -9,9 +9,17 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name="ApplicationService_Data")
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Application 
 {
 	@Id
@@ -26,47 +34,4 @@ public class Application
 	
 	@CreationTimestamp
 	private LocalDateTime applicationDate;
-	
-	public long getApplicationId() {
-		return applicationId;
-	}
-
-	public void setApplicationId(long applicationId) {
-		this.applicationId = applicationId;
-	}
-
-	public long getCandidateId() {
-		return candidateId;
-	}
-
-	public void setCandidateId(long candidateId) {
-		this.candidateId = candidateId;
-	}
-
-	public long getJobId() {
-		return jobId;
-	}
-
-	public void setJobId(long jobId) {
-		this.jobId = jobId;
-	}
-
-	public LocalDateTime getApplicationDate() {
-		return applicationDate;
-	}
-
-	public void setApplicationDate(LocalDateTime applicationDate) {
-		this.applicationDate = applicationDate;
-	}
-
-	public String getApplicationStatus() {
-		return applicationStatus;
-	}
-
-	public void setApplicationStatus(String applicationStatus) {
-		this.applicationStatus = applicationStatus;
-	}
-
-	@Column
-	private String applicationStatus;
 }

@@ -1,46 +1,129 @@
 package com.klef.ms.sdp.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.ms.sdp.dto.ApplicationRequest;
+import com.klef.ms.sdp.dto.ApplicationResponse;
 import com.klef.ms.sdp.entity.Application;
+import com.klef.ms.sdp.exception.ResourceNotFoundException;
 import com.klef.ms.sdp.repository.ApplicationRepository;
 
 @Service
-public class ApplicationServiceImpl implements ApplicationService
-{
-	
-	@Autowired
-	private ApplicationRepository applicationRepository;
+public class ApplicationServiceImpl implements ApplicationService {
 
-	@Override
-	public Application addApplication(Application a) {
-		// TODO Auto-generated method stub
-		return applicationRepository.save(a);
-	}
+    @Autowired
+    private ApplicationRepository applicationRepository;
 
-	@Override
-	public Application getApplicationById(long id) {
-		// TODO Auto-generated method stub
-		return applicationRepository.findById(id).orElse(null);
-	}
+    @Override
+    public ApplicationResponse addApplication(ApplicationRequest request) 
+    {
 
-	 @Override
-	 public Application updateApplication(Application a) {
-       return applicationRepository.save(a);
-	  }
+        Application application = Application.builder()
+                .candidateId(request.getCandidateId())
+                .jobId(request.getJobId())
+                .build();
 
-	@Override
-	public void deleteApplicationById(Long id) {
-		applicationRepository.deleteById(id);
-		
-	}
+        Application savedApplication =
+                applicationRepository.save(application);
 
-	@Override
-	public List<Application> getAllApplications() {
-	    return applicationRepository.findAll();
-	}
-	
+        ApplicationResponse response = ApplicationResponse.builder()
+                .applicationId(savedApplication.getApplicationId())
+                .candidateId(savedApplication.getCandidateId())
+                .jobId(savedApplication.getJobId())
+                .applicationDate(savedApplication.getApplicationDate())
+                .build();
+
+        return response;
+    }
+
+    @Override
+    public ApplicationResponse getApplicationById(Long id) 
+    {
+
+        Application application =applicationRepository.findById(id).orElse(null);
+
+        if (application == null) 
+        {
+            throw new ResourceNotFoundException("Application not found with id : " + id);
+        }
+
+        ApplicationResponse response = ApplicationResponse.builder()
+                .applicationId(application.getApplicationId())
+                .candidateId(application.getCandidateId())
+                .jobId(application.getJobId())
+                .applicationDate(application.getApplicationDate())
+                .build();
+
+        return response;
+    }
+
+    @Override
+    public ApplicationResponse updateApplication(
+            Long id, ApplicationRequest request) 
+    {
+
+        Application application =applicationRepository.findById(id).orElse(null);
+
+        if (application == null) 
+        {
+            throw new ResourceNotFoundException("Application not found with id : " + id);
+        }
+
+        application.setCandidateId(request.getCandidateId());
+        application.setJobId(request.getJobId());
+
+        Application updatedApplication =
+                applicationRepository.save(application);
+
+        ApplicationResponse response = ApplicationResponse.builder()
+                .applicationId(updatedApplication.getApplicationId())
+                .candidateId(updatedApplication.getCandidateId())
+                .jobId(updatedApplication.getJobId())
+                .applicationDate(updatedApplication.getApplicationDate())
+                .build();
+
+        return response;
+    }
+
+    @Override
+    public void deleteApplicationById(Long id) 
+    {
+
+        Application application =applicationRepository.findById(id).orElse(null);
+
+        if (application == null) 
+        {
+            throw new ResourceNotFoundException("Application not found with id : " + id);
+        }
+
+        applicationRepository.delete(application);
+    }
+
+    @Override
+    public List<ApplicationResponse> getAllApplications() 
+    {
+
+        List<Application> applications =applicationRepository.findAll();
+
+        List<ApplicationResponse> responses =new ArrayList<>();
+
+        for (Application application : applications) 
+        {
+
+            ApplicationResponse response =ApplicationResponse.builder()
+                            .applicationId(application.getApplicationId())
+                            .candidateId(application.getCandidateId())
+                            .jobId(application.getJobId())
+                            .applicationDate(application.getApplicationDate())
+                            .build();
+
+            responses.add(response);
+        }
+
+        return responses;
+    }
 }
