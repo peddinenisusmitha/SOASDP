@@ -3,7 +3,6 @@ package com.klef.ms.sdp.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -36,15 +35,6 @@ public class JobController
         return "Job Service Project";
     }
 
-    @Value("${server.port}") // for dynamic port number
-    private String port;
-
-    @GetMapping("/instance")
-    public String instance()
-    {
-        return "Job Service instance running on port: " + port;
-    }
-
     @PostMapping("/add")
     public ResponseEntity<JobResponse> saveJob(
             @Valid @RequestBody JobRequest request) 
@@ -57,9 +47,6 @@ public class JobController
     @GetMapping("/displayall")
     public ResponseEntity<List<JobResponse>> getAllJobs() 
     {
-        System.out.println(
-                "Job Service instance running on port: " + port);
-
         return ResponseEntity.ok(
                 service.getAllJobs());
     }
