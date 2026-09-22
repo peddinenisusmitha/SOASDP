@@ -2,17 +2,18 @@ package com.klef.ms.sdp.service;
 
 import java.util.List;
 
-import com.klef.ms.sdp.entity.*;
+import com.klef.ms.sdp.dto.JobRequest;
+import com.klef.ms.sdp.dto.JobResponse;
 
 public interface JobService 
 {
-    Job saveJob(Job job);
+    JobResponse saveJob(JobRequest request);
 
-    List<Job> getAllJobs();
+    List<JobResponse> getAllJobs();
 
-    Job getJobById(Long id);
+    JobResponse getJobById(Long id);
 
-    Job updateJob(Long id, Job job);
+    JobResponse updateJob(Long id, JobRequest request);
 
     void deleteJob(Long id);
 }

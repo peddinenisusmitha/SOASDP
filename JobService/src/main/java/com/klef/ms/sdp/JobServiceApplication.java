@@ -8,7 +8,6 @@ public class JobServiceApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(JobServiceApplication.class, args);
-		System.out.println("Job Service is running...");
 	}
 
 }

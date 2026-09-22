@@ -1,12 +1,16 @@
 package com.klef.ms.sdp.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.ms.sdp.dto.JobRequest;
+import com.klef.ms.sdp.dto.JobResponse;
 import com.klef.ms.sdp.entity.Job;
-import com.klef.ms.sdp.repository.*;
+import com.klef.ms.sdp.exception.ResourceNotFoundException;
+import com.klef.ms.sdp.repository.JobRepository;
 
 @Service
 public class JobServiceImpl implements JobService 
@@ -15,45 +19,82 @@ public class JobServiceImpl implements JobService
     private JobRepository repository;
 
     @Override
-    public Job saveJob(Job job) 
+    public JobResponse saveJob(JobRequest request) 
     {
-        return repository.save(job);
+        Job job = Job.builder()
+                .title(request.getTitle())
+                .company(request.getCompany())
+                .location(request.getLocation())
+                .salary(request.getSalary())
+                .description(request.getDescription())
+                .build();
+
+        Job savedJob = repository.save(job);
+
+        return mapToResponse(savedJob);
     }
 
     @Override
-    public List<Job> getAllJobs() 
+    public List<JobResponse> getAllJobs() 
     {
-        return repository.findAll();
+        return repository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Job getJobById(Long id) 
+    public JobResponse getJobById(Long id) 
     {
-        return repository.findById(id).orElse(null);
+        Job job = repository.findById(id)
+                .orElseThrow(() -> 
+                    new ResourceNotFoundException(
+                        "Job not found with id : " + id));
+
+        return mapToResponse(job);
     }
 
     @Override
-    public Job updateJob(Long id, Job job) 
+    public JobResponse updateJob(
+            Long id, 
+            JobRequest request) 
     {
-        Job existingJob = repository.findById(id).orElse(null);
+        Job job = repository.findById(id)
+                .orElseThrow(() -> 
+                    new ResourceNotFoundException(
+                        "Job not found with id : " + id));
 
-        if(existingJob != null)
-        {
-            existingJob.setTitle(job.getTitle());
-            existingJob.setCompany(job.getCompany());
-            existingJob.setLocation(job.getLocation());
-            existingJob.setSalary(job.getSalary());
-            existingJob.setDescription(job.getDescription());
+        job.setTitle(request.getTitle());
+        job.setCompany(request.getCompany());
+        job.setLocation(request.getLocation());
+        job.setSalary(request.getSalary());
+        job.setDescription(request.getDescription());
 
-            return repository.save(existingJob);
-        }
+        Job updatedJob = repository.save(job);
 
-        return null;
+        return mapToResponse(updatedJob);
     }
 
     @Override
     public void deleteJob(Long id) 
     {
-        repository.deleteById(id);
+        Job job = repository.findById(id)
+                .orElseThrow(() -> 
+                    new ResourceNotFoundException(
+                        "Job not found with id : " + id));
+
+        repository.delete(job);
+    }
+
+    private JobResponse mapToResponse(Job job) 
+    {
+        return JobResponse.builder()
+                .id(job.getId())
+                .title(job.getTitle())
+                .company(job.getCompany())
+                .location(job.getLocation())
+                .salary(job.getSalary())
+                .description(job.getDescription())
+                .build();
     }
 }

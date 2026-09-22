@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,10 +16,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.klef.ms.sdp.entity.*;
-import com.klef.ms.sdp.service.*;
+import com.klef.ms.sdp.dto.JobRequest;
+import com.klef.ms.sdp.dto.JobResponse;
+import com.klef.ms.sdp.service.JobService;
+
+import jakarta.validation.Valid;
 
 @RestController
+@Validated
 @RequestMapping("/job")
 public class JobController 
 {
@@ -41,40 +46,42 @@ public class JobController
     }
 
     @PostMapping("/add")
-    public ResponseEntity<Job> saveJob(@RequestBody Job job) 
+    public ResponseEntity<JobResponse> saveJob(
+            @Valid @RequestBody JobRequest request) 
     {
         return new ResponseEntity<>(
-                service.saveJob(job), 
+                service.saveJob(request), 
                 HttpStatus.CREATED);
     }
 
-    @GetMapping("displayall")
-    public ResponseEntity<List<Job>> getAllJobs() 
+    @GetMapping("/displayall")
+    public ResponseEntity<List<JobResponse>> getAllJobs() 
     {
         System.out.println(
                 "Job Service instance running on port: " + port);
 
-        return ResponseEntity.ok(service.getAllJobs());
+        return ResponseEntity.ok(
+                service.getAllJobs());
     }
 
-    @GetMapping("display/{id}")
-    public ResponseEntity<Job> getJobById(
+    @GetMapping("/display/{id}")
+    public ResponseEntity<JobResponse> getJobById(
             @PathVariable Long id) 
     {
         return ResponseEntity.ok(
                 service.getJobById(id));
     }
 
-    @PutMapping("update/{id}")
-    public ResponseEntity<Job> updateJob(
+    @PutMapping("/update/{id}")
+    public ResponseEntity<JobResponse> updateJob(
             @PathVariable Long id,
-            @RequestBody Job job) 
+            @Valid @RequestBody JobRequest request) 
     {
         return ResponseEntity.ok(
-                service.updateJob(id, job));
+                service.updateJob(id, request));
     }
 
-    @DeleteMapping("delete/{id}")
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteJob(
             @PathVariable Long id) 
     {
