@@ -15,9 +15,9 @@ public class SwaggerConfiguration
     {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Event Management API")
+                        .title("Job Application Service API")
                         .version("1.0")
-                        .description("REST API Documentation for Event Management System")
+                        .description("REST API Documentation for Job Application System")
                         .contact(new Contact()
                                 .name("KL University")
                                 .email("demo@example.com")));
