@@ -62,4 +62,9 @@ public class ApplicationController {
     {
         return applicationService.updateApplication(id, request);
     }
+    @GetMapping("/job/{jobId}")
+    public List<ApplicationResponse> getApplicationsByJobId(@PathVariable Long jobId) {
+
+        return applicationService.getApplicationsByJobId(jobId);
+    }
 }

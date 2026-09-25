@@ -16,5 +16,7 @@ public interface ApplicationService {
     void deleteApplicationById(Long id);
 
     List<ApplicationResponse> getAllApplications();
+    
+    List<ApplicationResponse> getApplicationsByJobId(Long jobId);
 
 }
