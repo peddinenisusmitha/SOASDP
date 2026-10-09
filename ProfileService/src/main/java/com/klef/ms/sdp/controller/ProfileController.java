@@ -1,7 +1,9 @@
 package com.klef.ms.sdp.controller;
 
 import java.util.List;
+
 import com.klef.ms.sdp.dto.ProfileRequest;
+
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -49,6 +51,7 @@ public class ProfileController {
     public String home() {
         return "Profile Service Project";
     }
+
     
     @GetMapping("/test")
     public String test() {
@@ -57,6 +60,11 @@ public class ProfileController {
 
     // Add Profile
     
+
+
+    // Add Profile
+    // Public for registration
+
     @PostMapping("/add")
     public ResponseEntity<Profile> addProfile(
             @RequestBody Profile profile) {

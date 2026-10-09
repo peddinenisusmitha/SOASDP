@@ -11,7 +11,9 @@ import org.springframework.stereotype.Service;
 
 import com.klef.ms.sdp.client.ApplicationClient;
 import com.klef.ms.sdp.dto.ApplicationResponse;
+
 import com.klef.ms.sdp.dto.ProfileRequest;
+
 import com.klef.ms.sdp.entity.Profile;
 import com.klef.ms.sdp.repository.ProfileRepository;
 
@@ -100,7 +102,7 @@ public class ProfileServiceImpl implements ProfileService {
         profileRepository.deleteById(id);
     }
 
-    
+
 
     @Override
     public ApplicationResponse getApplicationById(Long id) {
@@ -108,7 +110,7 @@ public class ProfileServiceImpl implements ProfileService {
         return applicationClient.getApplicationById(id);
     }
 
-    
+
 
     @Override
     public UserDetails loadUserByUsername(String username)

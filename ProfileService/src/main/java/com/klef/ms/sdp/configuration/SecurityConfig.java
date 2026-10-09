@@ -43,6 +43,7 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
+
             	    // Public routes
             	    .requestMatchers(
             	        "/profile/",
@@ -58,6 +59,10 @@ public class SecurityConfig {
             	    // All other ProfileService routes require JWT
             	    .anyRequest().authenticated()
             	)
+
+                // Public routes
+            		
+
 
             .addFilterBefore(
                 jwtFilter,

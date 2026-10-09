@@ -46,6 +46,8 @@ public class JwtFilter extends OncePerRequestFilter {
                 || path.startsWith("/v3/api-docs")
                 || path.startsWith("/actuator");
 
+              
+
         if (isPublicEndpoint) {
             chain.doFilter(request, response);
             return;
