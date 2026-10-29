@@ -1,3 +1,4 @@
+
 package com.klef.ms.sdp.security;
 
 import java.io.IOException;
@@ -33,25 +34,41 @@ public class JwtFilter extends OncePerRequestFilter {
             FilterChain chain)
             throws ServletException, IOException {
 
-        String path = request.getServletPath();
+        // Get request URI
+        String requestURI = request.getRequestURI();
+        String path = request.getRequestURI();
 
-        // Public endpoints
+        System.out.println();
+        System.out.println("======================================");
+        System.out.println("PROFILE SERVICE JWT FILTER");
+        System.out.println("Request URI: " + requestURI);
+        System.out.println("Servlet Path: " + path);
+        System.out.println("======================================");
+
+     // PUBLIC ENDPOINTS
+      
+
+     // PUBLIC ENDPOINTS
         boolean isPublicEndpoint =
-                path.equals("/profile/")
-                || path.equals("/profile/login")
-                || path.equals("/profile/add")
+                path.equals("/profile")
+                || path.equals("/profile/")
                 || path.equals("/profile/test")
                 || path.equals("/profile/test/")
+                || path.equals("/profile/login")
+                || path.equals("/profile/add")
                 || path.startsWith("/swagger-ui")
                 || path.startsWith("/v3/api-docs")
                 || path.startsWith("/actuator");
 
-              
-
+        // SKIP JWT VALIDATION FOR PUBLIC ENDPOINTS
         if (isPublicEndpoint) {
+            System.out.println("Public Endpoint - JWT validation skipped");
             chain.doFilter(request, response);
             return;
         }
+
+        System.out.println(
+                "Protected Endpoint - JWT validation required");
 
         // Read Authorization header
         String header = request.getHeader("Authorization");
@@ -60,85 +77,78 @@ public class JwtFilter extends OncePerRequestFilter {
 
         // Check Bearer token
         if (header == null || !header.startsWith("Bearer ")) {
-
             sendErrorResponse(
                     response,
                     401,
-                    "Authorization header is missing or invalid"
-            );
-
+                    "Authorization header is missing or invalid");
             return;
         }
 
+        // Extract token
         String token = header.substring(7).trim();
 
-        try {
+        if (token.isEmpty()) {
+            sendErrorResponse(
+                    response,
+                    401,
+                    "Authorization token is empty");
+            return;
+        }
 
+        try {
             // Extract username/email from JWT
             String username = jwtUtil.extractUsername(token);
 
-            System.out.println(
-                    "Username from JWT = " + username
-            );
+            System.out.println("Username from JWT = " + username);
 
-            // Check whether authentication already exists
-            if (SecurityContextHolder
-                    .getContext()
+            // Check existing authentication
+            if (SecurityContextHolder.getContext()
                     .getAuthentication() == null) {
 
-                // Load profile/user from database
+                // Load profile from database
                 UserDetails userDetails =
                         service.loadUserByUsername(username);
 
                 // Validate JWT
                 if (userDetails != null
-                        && jwtUtil.validateToken(
-                                token,
-                                userDetails)) {
+                        && jwtUtil.validateToken(token, userDetails)) {
 
-                    UsernamePasswordAuthenticationToken
-                            authToken =
+                    UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
                                     userDetails,
                                     null,
-                                    userDetails.getAuthorities()
-                            );
+                                    userDetails.getAuthorities());
 
                     // Add request details
                     authToken.setDetails(
                             new WebAuthenticationDetailsSource()
-                                    .buildDetails(request)
-                    );
+                                    .buildDetails(request));
 
                     // Store authentication
-                    SecurityContextHolder
-                            .getContext()
+                    SecurityContextHolder.getContext()
                             .setAuthentication(authToken);
 
+                    System.out.println("JWT validation successful");
                     System.out.println(
-                            "JWT validation successful"
-                    );
+                            "User Authorities = "
+                                    + userDetails.getAuthorities());
 
                 } else {
-
                     sendErrorResponse(
                             response,
                             401,
-                            "Invalid or expired token"
-                    );
-
+                            "Invalid or expired token");
                     return;
                 }
             }
 
         } catch (Exception e) {
+            e.printStackTrace();
 
             sendErrorResponse(
                     response,
                     401,
-                    "Invalid token"
-            );
-
+                    "Invalid token");
             return;
         }
 
@@ -146,6 +156,7 @@ public class JwtFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
+    // Send JSON error response
     private void sendErrorResponse(
             HttpServletResponse response,
             int status,
@@ -158,8 +169,8 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String jsonResponse =
                 "{\"error\":\"Unauthorized\",\"message\":\""
-                + message
-                + "\"}";
+                        + message
+                        + "\"}";
 
         response.getWriter().write(jsonResponse);
     }

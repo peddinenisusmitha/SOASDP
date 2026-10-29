@@ -32,7 +32,7 @@ import com.klef.ms.sdp.service.ProfileService;
 @Validated
 @RequestMapping("/profile")
 @io.swagger.v3.oas.annotations.security.SecurityRequirement(
-        name = "Bearer Authentication"
+        name = "bearerAuth"
 )
 public class ProfileController {
 
