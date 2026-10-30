@@ -22,22 +22,30 @@ public class ApplicationServiceImpl implements ApplicationService {
     @Autowired
     private JobClient jobClient;
 
+    
     @Override
-    public ApplicationResponse addApplication(ApplicationRequest request) 
-    {
-    	JobResponse job = null;
+    public ApplicationResponse addApplication(ApplicationRequest request) {
+
+        JobResponse job;
 
         try {
             job = jobClient.getJobById(request.getJobId());
-        }
-        catch (Exception e) 
-        {
-            throw new ResourceNotFoundException("Job not found with id : " + request.getJobId());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            throw new RuntimeException(
+                "Failed to fetch job from Job Service for ID: "
+                + request.getJobId()
+                + ". Actual error: "
+                + e.getMessage()
+            );
         }
 
-        if (job == null) 
-        {
-            throw new ResourceNotFoundException("Job not found with id : " + request.getJobId());
+        if (job == null) {
+            throw new ResourceNotFoundException(
+                "Job not found with id: " + request.getJobId()
+            );
         }
 
         Application application = Application.builder()
@@ -45,18 +53,17 @@ public class ApplicationServiceImpl implements ApplicationService {
                 .jobId(request.getJobId())
                 .build();
 
-        Application savedApplication = applicationRepository.save(application);
+        Application savedApplication =
+                applicationRepository.save(application);
 
-        ApplicationResponse response = ApplicationResponse.builder()
+        return ApplicationResponse.builder()
                 .applicationId(savedApplication.getApplicationId())
                 .candidateId(savedApplication.getCandidateId())
                 .jobId(savedApplication.getJobId())
                 .applicationDate(savedApplication.getApplicationDate())
                 .build();
-
-        return response;
     }
-
+    
     @Override
     public ApplicationResponse getApplicationById(Long id) 
     {
