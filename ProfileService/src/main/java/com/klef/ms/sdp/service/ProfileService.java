@@ -6,6 +6,9 @@ import java.util.List;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 import com.klef.ms.sdp.dto.ApplicationResponse;
+
+import com.klef.ms.sdp.dto.ProfileRequest;
+
 import com.klef.ms.sdp.entity.Profile;
 
 public interface ProfileService extends UserDetailsService {

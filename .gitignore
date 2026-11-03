@@ -31,5 +31,14 @@ build/
 
 ### VS Code ###
 .vscode/
+.metadata/
+ApplicationServiceEurekaClient/
+<<<<<<< HEAD
 
 .metadata/
+=======
+.mvn/
+mvnw
+mvnw.cmd
+pom.xml
+>>>>>>> a25dba2 (Fix gitignore for source files)

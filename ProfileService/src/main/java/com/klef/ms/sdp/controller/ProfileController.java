@@ -2,6 +2,9 @@ package com.klef.ms.sdp.controller;
 
 import java.util.List;
 
+import com.klef.ms.sdp.dto.ProfileRequest;
+
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +32,7 @@ import com.klef.ms.sdp.service.ProfileService;
 @Validated
 @RequestMapping("/profile")
 @io.swagger.v3.oas.annotations.security.SecurityRequirement(
-        name = "Bearer Authentication"
+        name = "bearerAuth"
 )
 public class ProfileController {
 
@@ -49,8 +52,19 @@ public class ProfileController {
         return "Profile Service Project";
     }
 
+    
+    @GetMapping("/test")
+    public String test() {
+        return "Test API Call";
+    }
+
+    // Add Profile
+    
+
+
     // Add Profile
     // Public for registration
+
     @PostMapping("/add")
     public ResponseEntity<Profile> addProfile(
             @RequestBody Profile profile) {

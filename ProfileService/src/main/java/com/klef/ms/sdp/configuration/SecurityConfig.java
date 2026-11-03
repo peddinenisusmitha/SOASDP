@@ -1,3 +1,4 @@
+
 package com.klef.ms.sdp.configuration;
 
 import org.springframework.context.annotation.Bean;
@@ -19,12 +20,12 @@ import com.klef.ms.sdp.security.JwtFilter;
 public class SecurityConfig {
 
     @Bean
-    PasswordEncoder passwordEncoder() {
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(
+    public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtFilter jwtFilter) throws Exception {
 
@@ -42,17 +43,19 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                    "/profile/",
+                    "/profile/**",
+                    "/profile/test",
+                    "/profile/test/",
+                    "/profile/add",
+                    "/profile/login",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html",
+                    "/v3/api-docs/**",
+                    "/actuator/**"
+                ).permitAll()
 
-                // Public routes
-            		.requestMatchers(
-            			    "/profile/",
-            			    "/profile/login",
-            			    "/profile/add",
-            			    "/swagger-ui/**",
-            			    "/v3/api-docs/**"
-            			).permitAll()
-
-                // All other ProfileService routes require JWT
                 .anyRequest().authenticated()
             )
 
