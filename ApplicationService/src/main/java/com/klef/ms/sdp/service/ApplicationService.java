@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.klef.ms.sdp.dto.ApplicationRequest;
 import com.klef.ms.sdp.dto.ApplicationResponse;
+import com.klef.ms.sdp.dto.ProfileResponse;
 
 public interface ApplicationService {
 
@@ -18,5 +19,7 @@ public interface ApplicationService {
     List<ApplicationResponse> getAllApplications();
     
     List<ApplicationResponse> getApplicationsByJobId(Long jobId);
+    ProfileResponse getProfileById(Long id);
+
 
 }
