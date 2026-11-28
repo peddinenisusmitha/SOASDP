@@ -1,8 +1,9 @@
 package com.klef.ms.sdp.controller;
 
 import java.util.List;
+import com.klef.ms.sdp.dto.ProfileResponse;
 
-import com.klef.ms.sdp.dto.ProfileRequest;
+
 
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.klef.ms.sdp.dto.ApplicationResponse;
 import com.klef.ms.sdp.dto.LoginRequest;
 import com.klef.ms.sdp.dto.LoginResponse;
+import com.klef.ms.sdp.dto.ProfileRequest;
 import com.klef.ms.sdp.entity.Profile;
+import com.klef.ms.sdp.entity.Role;
 import com.klef.ms.sdp.security.JwtUtil;
 import com.klef.ms.sdp.service.ProfileService;
 
@@ -66,15 +69,40 @@ public class ProfileController {
     // Public for registration
 
     @PostMapping("/add")
-    public ResponseEntity<Profile> addProfile(
-            @RequestBody Profile profile) {
+    public ResponseEntity<ProfileResponse> addProfile(
+            @RequestBody ProfileRequest request) {
 
-        return new ResponseEntity<>(
-                profileService.addProfile(profile),
-                HttpStatus.CREATED
-        );
+        Profile profile = new Profile();
+
+        profile.setName(request.getName());
+        profile.setEmail(request.getEmail());
+        profile.setPassword(request.getPassword());
+        profile.setPhone(request.getPhone());
+        profile.setRole(Role.valueOf(request.getRole()));
+        profile.setSkills(request.getSkills());
+        profile.setEducation(request.getEducation());
+        profile.setResumeUrl(request.getResumeUrl());
+        profile.setLinkedinUrl(request.getLinkedinUrl());
+        profile.setGithubUrl(request.getGithubUrl());
+
+        // Role mapping depends on your Profile entity's Role type
+
+        Profile savedProfile = profileService.addProfile(profile);
+
+        ProfileResponse response = ProfileResponse.builder()
+                .name(savedProfile.getName())
+                .email(savedProfile.getEmail())
+                .phone(savedProfile.getPhone())
+                .role(savedProfile.getRole().name())
+                .skills(savedProfile.getSkills())
+                .education(savedProfile.getEducation())
+                .resumeUrl(savedProfile.getResumeUrl())
+                .linkedinUrl(savedProfile.getLinkedinUrl())
+                .githubUrl(savedProfile.getGithubUrl())
+                .build();
+
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
-
     // Login
     // Public endpoint
     @PostMapping("/login")
@@ -154,18 +182,42 @@ public class ProfileController {
     // ADMIN, CANDIDATE, RECRUITER
     @PreAuthorize("hasAnyRole('ADMIN','CANDIDATE','RECRUITER')")
     @PutMapping("/update/{id}")
-    public ResponseEntity<Profile> updateProfile(
+    public ResponseEntity<ProfileResponse> updateProfile(
             @PathVariable Long id,
-            @RequestBody Profile profile) {
+            @RequestBody ProfileRequest request) {
 
-        Profile updatedProfile =
-                profileService.updateProfile(id, profile);
+        Profile profile = new Profile();
+
+        profile.setName(request.getName());
+        profile.setEmail(request.getEmail());
+        profile.setPassword(request.getPassword());
+        profile.setPhone(request.getPhone());
+        profile.setRole(Role.valueOf(request.getRole()));
+        profile.setSkills(request.getSkills());
+        profile.setEducation(request.getEducation());
+        profile.setResumeUrl(request.getResumeUrl());
+        profile.setLinkedinUrl(request.getLinkedinUrl());
+        profile.setGithubUrl(request.getGithubUrl());
+
+        Profile updatedProfile = profileService.updateProfile(id, profile);
 
         if (updatedProfile == null) {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(updatedProfile);
+        ProfileResponse response = ProfileResponse.builder()
+                .name(updatedProfile.getName())
+                .email(updatedProfile.getEmail())
+                .phone(updatedProfile.getPhone())
+                .role(updatedProfile.getRole().name())
+                .skills(updatedProfile.getSkills())
+                .education(updatedProfile.getEducation())
+                .resumeUrl(updatedProfile.getResumeUrl())
+                .linkedinUrl(updatedProfile.getLinkedinUrl())
+                .githubUrl(updatedProfile.getGithubUrl())
+                .build();
+
+        return ResponseEntity.ok(response);
     }
 
     // Delete Profile By ID
