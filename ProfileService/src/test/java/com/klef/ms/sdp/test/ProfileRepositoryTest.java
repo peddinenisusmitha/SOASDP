@@ -52,7 +52,7 @@ class ProfileRepositoryTest {
 
         String email = profiles.get(0).getEmail();
         Optional<Profile> profile = repository.findByEmail(email);
-
+ 
         assertTrue(profile.isPresent());
         assertEquals(email, profile.get().getEmail());
 

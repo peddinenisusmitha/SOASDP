@@ -117,7 +117,7 @@ public class ProfileServiceIntegrationTest {
         List<ServiceInstance> instances =
                 discoveryClient.getInstances("profileservice");
 
-        assertTrue(instances.size() >= 1,
+        assertTrue(instances.size() >= 3,
                 "ProfileService must be registered in Eureka");
 
         for (ServiceInstance instance : instances) {
@@ -137,7 +137,7 @@ public class ProfileServiceIntegrationTest {
         List<ServiceInstance> instances =
                 discoveryClient.getInstances("ApplicationService");
 
-        assertTrue(instances.size() >= 1,
+        assertTrue(instances.size() >= 2,
                 "ApplicationService must be registered in Eureka");
 
         System.out.println(
